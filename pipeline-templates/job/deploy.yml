@@ -2,9 +2,10 @@ parameters:
   ServiceConnection:
   SolutionBaseName:
   Environment:
+  AppRoleAssignmentsServiceConnection:
 
 jobs:
-- deployment: DeployWebApp
+- deployment: DeployFunctionApp
   pool:
     name: DAS - Continuous Deployment Agents
   environment: ${{ parameters.Environment }}
@@ -14,7 +15,6 @@ jobs:
         steps:
         - template: azure-pipelines-templates/deploy/step/wait-azure-devops-deployment.yml@das-platform-building-blocks
           parameters:
-            ServiceConnection: ${{ parameters.ServiceConnection }}
             EnvironmentId: $(Environment.Id)
             PipelineName: $(Build.DefinitionName)
             RunId: $(Build.BuildId)
@@ -28,20 +28,28 @@ jobs:
             ParametersPath: $(Pipeline.Workspace)/${{ parameters.SolutionBaseName }}/azure/template.parameters.json
             IsMultiRepoCheckout: true
             TemplateSecrets:
-              LoggingRedisConnectionString: $(LoggingRedisConnectionString)
-              ConfigurationStorageConnectionString: $(ConfigurationStorageConnectionString)
+              configurationStorageConnectionString: $(ConfigurationStorageConnectionString)
+              LoggingRedisConnectionString: $(TLSLoggingRedisConnectionString)
+              loggingRedisKey: $(LoggingRedisKey)
+              sharedStorageAccountConnectionString: $(SharedStorageAccountConnectionString)
         - template: azure-pipelines-templates/deploy/step/generate-config.yml@das-platform-building-blocks
           parameters:
             EnvironmentName: $(EnvironmentName)
             ServiceConnection: ${{ parameters.ServiceConnection }}
-            SourcePath: $(Pipeline.Workspace)/das-employer-config/Configuration/__ConfigFolderName__ #PLACEHOLDER
+            SourcePath: $(Pipeline.Workspace)/das-employer-config/Configuration/das-pas-jobs
             StorageAccountName: $(ConfigurationStorageAccountName)
             StorageAccountResourceGroup: $(SharedEnvResourceGroup)
-            TargetFileName: '*.schema.json'
-            TableName: Configuration
-            ConfigurationSecrets: {} # remove this if there are no secrets that need to be mapped for config
-        - template: azure-pipelines-templates/deploy/step/app-deploy.yml@das-platform-building-blocks
+            TargetFileName: SFA.DAS.PAS.Jobs.schema.json
+            ConfigurationSecrets:
+              SqlConnectionStringAdAuth: $(SqlConnectionStringAdAuth)
+        - template: azure-pipelines-templates/deploy/step/app-role-assignments.yml@das-platform-building-blocks
+          parameters:
+            ServiceConnection: ${{ parameters.AppRoleAssignmentsServiceConnection }}
+            ResourceName: $(FunctionAppName)
+            Tenant: $(Tenant)
+            IsMultiRepoCheckout: true
+        - template: azure-pipelines-templates/deploy/step/function-deploy.yml@das-platform-building-blocks
           parameters:
             ServiceConnection: ${{ parameters.ServiceConnection }}
-            AppServiceName: $(AppServiceName)
+            FunctionAppName: $(FunctionAppName)
             DeploymentPackagePath: $(Pipeline.Workspace)/${{ parameters.SolutionBaseName }}/${{ parameters.SolutionBaseName }}.zip
