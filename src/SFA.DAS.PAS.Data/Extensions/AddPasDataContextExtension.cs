@@ -1,5 +1,4 @@
 ﻿using System.Diagnostics.CodeAnalysis;
-using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -19,9 +18,8 @@ public static class AddPasDataContextExtension
             {
                 throw new InvalidOperationException("DatabaseConnectionString is not configured");
             }
-            var connection = new SqlConnection(connectionString);
 
-            options.UseSqlServer(connection, o => o.EnableRetryOnFailure(5, TimeSpan.FromSeconds(20), null));
+            options.UseSqlServer(connectionString, o => o.EnableRetryOnFailure(5, TimeSpan.FromSeconds(20), null));
         });
 
         services
