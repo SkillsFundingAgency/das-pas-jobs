@@ -46,7 +46,7 @@ You will need following on your local:
 - Obtain the [SFA.DAS.Roatp.Jobs.json](https://github.com/SkillsFundingAgency/das-employer-config/blob/master/das-pas-jobs/SFA.DAS.PAS.Jobs.json) from the das-employer-config.
 - Add a row to the Configuration table with fields: 
   - PartitionKey: LOCAL
-  - RowKey: SFA.DAS.Roatp.Jobs_1.0
+  - RowKey: SFA.DAS.PAS.Jobs_1.0
   - Data: {The contents of the `SFA.DAS.PAS.Jobs.json` file}
 - In the `SFA.DAS.PAS.Jobs` project, add `local.settings.json` file with following content:
 ```json
